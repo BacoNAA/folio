@@ -55,13 +55,13 @@ class GlobalPlaceSearchTest {
 
         search(keyword)
         waitCount(5)
-        tapFilter("事件时间")
+        compose.clickSearchFilter("事件时间")
         compose.onNodeWithTag("time-filter-from").performTextInput("2025")
         compose.onNodeWithText("应用时间条件").performClick()
         waitCount(4)
         tapFilter("只看星标")
         waitCount(3)
-        tapFilter("内容类型")
+        compose.clickSearchFilter("内容类型")
         compose.onNodeWithText("有照片").performClick()
         compose.onNodeWithText("完成选择").performClick()
         waitCount(2)
@@ -73,7 +73,8 @@ class GlobalPlaceSearchTest {
         compose.onNodeWithText("搜索范围").performClick()
         compose.onNodeWithText("只查关联到「$placeName」的正式记录。").assertIsDisplayed()
         compose.onNodeWithText("关闭").performClick()
-        compose.onNodeWithTag("remove-place-filter").performScrollTo().performClick()
+        compose.waitUntil(10_000) { compose.onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithTag("remove-place-filter").performScrollTo().assertIsDisplayed().performClick()
         waitCount(2)
         choosePlace(places.getValue("东街"), "东街$keyword", placeName)
         waitCount(1)
@@ -111,18 +112,19 @@ class GlobalPlaceSearchTest {
 
         search(keyword)
         waitCount(3)
-        tapFilter("内容类型")
+        compose.clickSearchFilter("内容类型")
         compose.onNodeWithText("附件").performScrollTo().performClick()
         compose.onNodeWithText("完成选择").performClick()
         waitCount(2)
         choosePlace(place, placeName, placeName)
         waitCount(1)
         visitResultAndReturn("更换滤芯", 1)
+        compose.onNodeWithText("内容类型").assertExists()
         compose.onNodeWithTag("search").assertTextContains(keyword)
         compose.onNodeWithTag("remove-place-filter").assertExists()
         compose.onNodeWithText("附件 ×").assertExists()
 
-        tapFilter("内容类型")
+        compose.clickSearchFilter("内容类型")
         compose.onNodeWithText("视频").performScrollTo().performClick()
         compose.onNodeWithText("完成选择").performClick()
         waitCount(2)
@@ -202,7 +204,7 @@ class GlobalPlaceSearchTest {
         waitCount(19)
         tapFilter("只看星标")
         waitCount(18)
-        tapFilter("筛选标签")
+        compose.clickSearchFilter("筛选标签")
         compose.waitUntil(10_000) {
             compose.onAllNodes(hasAnyAncestor(hasTestTag("tag-choices")) and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
         }
@@ -292,7 +294,7 @@ class GlobalPlaceSearchTest {
     }
 
     private fun choosePlace(id: PlaceId, query: String, displayedInfo: String) {
-        tapFilter("筛选地点")
+        compose.clickSearchFilter("筛选地点")
         compose.onNodeWithTag("place-search").performTextReplacement(query)
         val tag = "place-choice-${id.value}"
         compose.waitUntil(10_000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
@@ -309,7 +311,7 @@ class GlobalPlaceSearchTest {
     private fun tapFilter(label: String) = compose.onNodeWithText(label).performScrollTo().performClick()
 
     private fun waitCount(count: Int) {
-        compose.waitUntil(15_000) { compose.onAllNodesWithText("$count 条记录").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil("$count 条记录", 15_000) { compose.onAllNodesWithText("$count 条记录").fetchSemanticsNodes().isNotEmpty() }
         compose.waitForIdle()
     }
 }

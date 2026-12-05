@@ -59,7 +59,7 @@ class ContextSetNavigationTest {
             return compose.onNode(matcher)
         }
         compose.onNodeWithTag("nav-Records").performClick()
-        node("情境组合", inDialog = false).performClick()
+        compose.clickRecordTool("情境组合")
         node("新建组合").performClick()
         node("组合名称").performTextInput(name)
         node(rain).performScrollTo().performClick()

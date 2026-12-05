@@ -44,7 +44,7 @@ internal class FeelingNavigationTest : PhotoStoreFixture() {
         await(hasText("返回") and hasClickAction()).performClick()
         await(hasTestTag("nav-Records")).performClick()
         await(hasText("搜索全部记录") and hasClickAction()).performClick()
-        await(hasText("筛选感受") and hasClickAction()).performScrollTo().performClick()
+        compose.clickSearchFilter("筛选感受")
         select(project)
         select(hasText("4/5 · 很辣") and hasClickAction())
         await(hasText("辣度 · 4/5 · 很辣 ×")).assertExists()

@@ -30,7 +30,7 @@ class DateReviewNavigationTest {
                 }
             }
             compose.onNodeWithTag("nav-Records").performClick()
-            button("日期回看").performClick()
+            compose.clickRecordTool("日期回看")
             button("秋天").performClick()
             compose.onNodeWithTag("date-review").performScrollToNode(hasText("秋日松果"))
             button("秋日松果").performClick()
@@ -39,7 +39,7 @@ class DateReviewNavigationTest {
             button("从季节回看排除").performClick()
             button("管理本季已排除记录").assertExists()
             button("返回").performClick()
-            button("日期回看").performClick()
+            compose.clickRecordTool("日期回看")
             button("管理本季已排除记录").performClick()
             compose.onNodeWithTag("date-review").performScrollToNode(hasText("恢复季节回看"))
             button("恢复季节回看").performClick()

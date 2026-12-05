@@ -1,6 +1,7 @@
 package com.baconaa.folio.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -58,11 +59,12 @@ internal fun PaperPanel(
 }
 
 @Composable
-internal fun BrowseLayout(tools: @Composable ColumnScope.() -> Unit, results: @Composable ColumnScope.() -> Unit) {
+internal fun BrowseLayout(toolsScroll: ScrollState = rememberScrollState(),
+    tools: @Composable ColumnScope.() -> Unit, results: @Composable ColumnScope.() -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
         val toolsHeight = maxHeight * if (maxHeight >= 600.dp) 0.64f else 0.52f
         Column(Modifier.fillMaxSize()) {
-            Column(Modifier.fillMaxWidth().heightIn(max = toolsHeight).verticalScroll(rememberScrollState())
+            Column(Modifier.fillMaxWidth().heightIn(max = toolsHeight).verticalScroll(toolsScroll)
                 .padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = tools)
             HorizontalDivider()
             results()

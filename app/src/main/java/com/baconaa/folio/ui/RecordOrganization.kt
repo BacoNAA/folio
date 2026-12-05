@@ -167,7 +167,7 @@ private val MediaFilter.label get() = when (this) {
 }
 
 @Composable
-internal fun SearchFilters(model: FolioViewModel) {
+internal fun SearchFilters(model: FolioViewModel, filtersOpen: Boolean, onToggle: () -> Unit) {
     var showTime by rememberSaveable { mutableStateOf(false) }
     var showMedia by rememberSaveable { mutableStateOf(false) }
     var showPlace by rememberSaveable { mutableStateOf(false) }
@@ -175,11 +175,10 @@ internal fun SearchFilters(model: FolioViewModel) {
     val selectedPlace = state.placeScope?.takeUnless { it.isBook }?.place
     var showTags by rememberSaveable { mutableStateOf(false) }
     var objectKind by rememberSaveable { mutableStateOf<ObjectKind?>(null) }
-    var filtersOpen by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             FilterChip(state.starredOnly, { model.filterStarred(!state.starredOnly) }, label = { Text("只看星标") })
-            ToolDisclosure("筛选条件", filtersOpen, { filtersOpen = !filtersOpen })
+            ToolDisclosure("筛选条件", filtersOpen, onToggle)
         }
         if (filtersOpen) PaperPanel(padding = PaddingValues(8.dp)) {
             ToolGrid {

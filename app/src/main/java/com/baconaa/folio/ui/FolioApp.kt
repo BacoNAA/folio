@@ -45,6 +45,14 @@ fun FolioApp(model: FolioViewModel, launchMedia: (String, ItemId?) -> Unit = { _
     val state = model.state
     val recordsScroll = rememberLazyListState()
     val searchScroll = rememberLazyListState()
+    val searchToolsScroll = rememberScrollState()
+    var searchFiltersOpen by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(state.page, state.searchOrigin) {
+        if (state.page == state.searchOrigin) {
+            searchFiltersOpen = false
+            searchToolsScroll.scrollTo(0)
+        }
+    }
     val objectDirectoryScroll = rememberLazyListState()
     var objectDirectoryQuery by rememberSaveable { mutableStateOf("") }
     val bookScroll = key(state.objectBook?.id) { rememberLazyListState() }
@@ -223,20 +231,21 @@ fun FolioApp(model: FolioViewModel, launchMedia: (String, ItemId?) -> Unit = { _
                                 else eventTimelineItems(state.timeline, model)
                             }
                         })
-                        Page.Search -> BrowseLayout(tools = {
+                        Page.Search -> BrowseLayout(toolsScroll = searchToolsScroll, tools = {
                             PlaceBookHeader(model)
                             state.linkingPlace?.let { ReadingNote("选择要关联到「${it.info.name}」的记录，进入编辑后点完成才生效。") }
                             OutlinedTextField(value = state.query, onValueChange = model::query, singleLine = true,
                                 label = { Text(state.placeBook?.let { "在${it.info.name}中查找" } ?: "搜索记录") }, placeholder = { Text("输入记得的一句话") },
                                 modifier = Modifier.fillMaxWidth().testTag("search"),
                                 trailingIcon = { if (state.query.isNotEmpty()) TextButton(onClick = { model.query("") }) { Text("清空") } })
-                            SearchFilters(model)
+                            SearchFilters(model, searchFiltersOpen, onToggle = { searchFiltersOpen = !searchFiltersOpen })
                         }, results = {
                             if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
                             if (!state.loading && state.error == null) {
                                 SearchResultSummary(state.results.size + state.possibleResults.size, state.filterPlace?.info?.name)
-                                LazyColumn(state = searchScroll, contentPadding = PaddingValues(vertical = 12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.testTag("search-results")) {
+                                LazyColumn(state = searchScroll, contentPadding = PaddingValues(bottom = 12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                                    modifier = Modifier.padding(top = 12.dp).testTag("search-results")) {
                                     if (state.undatedMatchCount > 0) item {
                                         TextButton(onClick = { model.filterEventDate(EventDateFilter.Undated) }) {
                                             Text("查看时间未定记录（${state.undatedMatchCount} 条）")

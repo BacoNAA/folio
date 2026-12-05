@@ -27,7 +27,7 @@ class EventDateNavigationTest {
             compose.onNodeWithText("搜索全部记录").performClick()
             compose.onNodeWithTag("search").performTextInput(keyword)
             waitCount(3)
-            compose.onNodeWithText("事件时间").performScrollTo().performClick()
+            compose.clickSearchFilter("事件时间")
             compose.onNodeWithTag("time-filter-from").performTextInput("2024-02")
             compose.onNodeWithText("应用时间条件").performClick()
             waitCount(1)

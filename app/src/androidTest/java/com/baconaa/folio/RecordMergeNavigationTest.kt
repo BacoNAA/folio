@@ -82,7 +82,7 @@ class RecordMergeNavigationTest {
         val second = runBlocking { textSource("纸质门票$suffix") }
         val previousDrafts = runBlocking { store.listDrafts().map { it.id }.toSet() }
         compose.onNodeWithTag("nav-Records").performClick()
-        click("多选合并")
+        compose.clickRecordTool("多选合并")
         for (source in listOf(first, second)) listItem("merge-sources", "merge-source-${source.value}").performClick()
         click("预览合并")
         node(hasTestTag("merge-options"))
@@ -123,7 +123,7 @@ class RecordMergeNavigationTest {
         val audio = before.first().items.single() as ContentItem.Audio
         val previousDrafts = runBlocking { store.listDrafts().map { it.id }.toSet() }
         fun openAndReorder() {
-            click("多选合并")
+            compose.clickRecordTool("多选合并")
             for (source in sourceOrder) listItem("merge-sources", "merge-source-${source.value}").performClick()
             click("预览合并")
             listItem("merge-options", "merge-up-${photo.id.value}").performClick()

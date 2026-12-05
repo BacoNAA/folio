@@ -48,7 +48,7 @@ class ObjectNavigationTest {
         compose.onNodeWithText("搜索全部记录").performClick()
         compose.onNodeWithTag("search").performTextInput(alias)
         waitText("1 条记录")
-        compose.onNodeWithText("筛选人物").performScrollTo().performClick()
+        compose.clickSearchFilter("筛选人物")
         compose.onNodeWithTag("object-search").performTextInput(personName)
         compose.onNodeWithTag("object-choices").performScrollToNode(hasTestTag("object-edit-${person.id.value}"))
         compose.onNodeWithTag("object-edit-${person.id.value}").performClick()
@@ -113,7 +113,7 @@ class ObjectNavigationTest {
         }
         try {
             compose.onNodeWithTag("nav-Records").performClick()
-            compose.onNodeWithText("人物与物件").performClick()
+            compose.clickRecordTool("人物与物件")
             compose.onNodeWithTag("object-directory-query").performTextInput(alias)
             waitText("家用")
             compose.onNodeWithText("家用").performClick()
@@ -141,7 +141,7 @@ class ObjectNavigationTest {
     }
 
     private fun filter(kind: String, value: RecordObject, query: String) {
-        compose.onNodeWithText("筛选$kind").performScrollTo().performClick()
+        compose.clickSearchFilter("筛选$kind")
         compose.onNodeWithTag("object-search").performTextInput(query)
         compose.onNodeWithTag("object-choices").performScrollToNode(hasTestTag("object-choice-${value.id.value}"))
         compose.onNodeWithTag("object-choice-${value.id.value}").performClick()
