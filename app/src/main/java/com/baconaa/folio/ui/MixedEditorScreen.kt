@@ -41,17 +41,18 @@ internal fun MixedEditorScreen(model: FolioViewModel, launchMedia: (String, Item
     }
     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
         LazyColumn(Modifier.weight(1f).testTag("mixed-editor"), state = scroll,
-            verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
+            verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(vertical = 16.dp)) {
             item("optional-title") {
                 if (editor.splitSource != null) {
                     Text("完成后，选中的内容会从原记录移到这条新记录。在草稿中移除的来源项会留在原记录。")
                 }
                 OutlinedTextField(editor.title, model::changeTitle, label = { Text("标题（选填）") },
-                    singleLine = true, enabled = enabled, modifier = Modifier.fillMaxWidth().testTag("record-title"))
+                    singleLine = true, enabled = enabled, textStyle = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.fillMaxWidth().testTag("record-title"))
             }
             itemsIndexed(editor.items, key = { _, item -> item.id.value }) { index, item ->
                 var menu by remember { mutableStateOf(false) }
-                Column {
+                PaperPanel(padding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(item.fieldName ?: when (item) {
                             is ContentItem.EmptyMediaField -> item.field.type.label
@@ -62,7 +63,7 @@ internal fun MixedEditorScreen(model: FolioViewModel, launchMedia: (String, Item
                             is ContentItem.Video -> "视频"
                             is ContentItem.Audio -> "录音"
                             is ContentItem.Checklist -> "清单"
-                        }, Modifier.weight(1f), fontSize = 12.sp)
+                        }, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                         Box {
                             TextButton(onClick = { menu = true }, enabled = structureEnabled,
                                 modifier = Modifier.testTag("item-menu-$index").semantics { contentDescription = "第 ${index + 1} 项的更多操作" }) { Text("⋯") }
@@ -154,7 +155,8 @@ internal fun MixedEditorScreen(model: FolioViewModel, launchMedia: (String, Item
             TextButton(onClick = model::cancelPhotoImport, enabled = !state.busy) { Text("放弃这张照片，继续编辑") }
         }
         state.saveError?.let { ErrorMessage(it, model::save) }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        HorizontalDivider()
+        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(when {
                 state.recording -> "录音尚未保存"
                 state.saveError != null || editor.needsReload -> "尚未确认保存"
@@ -162,7 +164,7 @@ internal fun MixedEditorScreen(model: FolioViewModel, launchMedia: (String, Item
                 editor.draftId == null -> "有内容就能保存"
                 editor.revision != editor.savedRevision -> "正在保存…"
                 else -> "草稿已保存"
-            }, Modifier.weight(1f), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (editor.canUndo) TextButton(onClick = model::undo, enabled = structureEnabled) { Text("撤销移除") }
             TextButton(onClick = discard, enabled = !state.busy) { Text("放弃修改") }
         }
@@ -223,5 +225,5 @@ internal fun AudioControl(id: AudioId, duration: Long, model: FolioViewModel) {
             Text(if (current && playback.isPlaying) "暂停" else if (current && playback.isBuffering) "正在加载" else "试听")
         }
     }
-    if (current) playback.error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+    if (current) playback.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
 }

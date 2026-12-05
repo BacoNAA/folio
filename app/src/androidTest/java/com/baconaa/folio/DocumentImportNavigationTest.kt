@@ -147,7 +147,7 @@ class DocumentImportNavigationTest {
         compose.onNodeWithText("确认删除").performClick()
         waitText("已移入回收站")
         compose.onNodeWithTag("nav-Records").performClick()
-        compose.onNodeWithText("回收站").performClick()
+        compose.clickRecordTool("回收站")
         compose.onNodeWithTag("trash-list").performScrollToNode(hasText(text, substring = true))
         // 回收站卡片里的照片可单独放大，点正文进入记录详情。
         compose.onNodeWithText(text, substring = true, useUnmergedTree = true).performScrollTo().performClick()
@@ -343,7 +343,7 @@ class DocumentImportNavigationTest {
         compose.onNodeWithTag("nav-Records").performClick()
         compose.onNodeWithText("搜索全部记录").performClick()
         compose.onNodeWithTag("search").performTextInput(title)
-        compose.onNodeWithText("内容类型").performScrollTo().performClick()
+        compose.clickSearchFilter("内容类型")
         compose.onNodeWithText("链接").performScrollTo().performClick()
         compose.onNodeWithText("完成选择").performClick()
         waitText("1 条记录")

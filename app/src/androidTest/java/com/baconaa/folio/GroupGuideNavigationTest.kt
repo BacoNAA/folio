@@ -51,7 +51,7 @@ class GroupGuideNavigationTest {
 
     private fun enterGuide() {
         compose.onNodeWithTag("nav-Records").performClick()
-        click("记录组")
+        compose.clickRecordTool("记录组")
         inList("group-list", hasTestTag("open-group-${group.value}")).performClick()
         inList("group-members", action("专题导览")).performClick()
         waitFor(hasTestTag("guide-reading"))

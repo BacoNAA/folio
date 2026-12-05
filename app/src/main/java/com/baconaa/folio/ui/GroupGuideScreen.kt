@@ -38,7 +38,7 @@ internal fun GroupGuideScreen(model: FolioViewModel, guide: GroupGuideContent, s
     val layout = guide.layout
     val members = remember(layout) { layout.members.groupBy { it.sectionId } }
     LazyColumn(Modifier.fillMaxSize().testTag("guide-reading"), state = scroll,
-        contentPadding = PaddingValues(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        contentPadding = PaddingValues(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             Text(guide.content.group.name, style = MaterialTheme.typography.titleLarge)
             TextButton(onClick = model::beginGuideEdit, enabled = !model.state.busy) { Text("编辑导览") }
@@ -46,7 +46,7 @@ internal fun GroupGuideScreen(model: FolioViewModel, guide: GroupGuideContent, s
         }
         layout.sections.forEachIndexed { index, section ->
             item(key = "section-${section.id.value}") {
-                Text(section.label(index), style = MaterialTheme.typography.titleMedium)
+                SectionHeading(section.label(index))
                 if (section.description.isNotBlank()) Text(section.description)
                 if (members[section.id].isNullOrEmpty()) Text("这段还没有记录。")
             }
@@ -56,7 +56,7 @@ internal fun GroupGuideScreen(model: FolioViewModel, guide: GroupGuideContent, s
         }
         val unassigned = members[null].orEmpty()
         if (unassigned.isNotEmpty()) {
-            item { Text("未分段", style = MaterialTheme.typography.titleMedium) }
+            item { SectionHeading("未分段") }
             items(unassigned, key = { "record-${it.recordId.value}" }) { member -> RecordPreview(cards.getValue(member.recordId), model) }
         }
         if (layout.members.isEmpty()) item { Text("组内还没有记录，可返回记录组收录。") }

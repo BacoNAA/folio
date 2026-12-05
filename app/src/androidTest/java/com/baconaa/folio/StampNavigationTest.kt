@@ -103,7 +103,7 @@ class StampNavigationTest {
             node(hasText("返回")).performClick()
             node(hasTestTag("nav-Records")).performClick()
             node(hasText("搜索全部记录")).performClick()
-            node(hasText("筛选标签")).performScrollTo().performClick()
+            compose.clickSearchFilter("筛选标签")
             node(hasTestTag("tag-choices")).performScrollToNode(hasTestTag("edit-stamp-${tag.id.value}"))
             node(hasTestTag("edit-stamp-${tag.id.value}")).performClick()
             node(hasTestTag("stamp-name")).performTextReplacement(renamed)

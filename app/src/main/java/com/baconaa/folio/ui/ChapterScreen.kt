@@ -1,5 +1,6 @@
 package com.baconaa.folio.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -10,6 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.baconaa.folio.records.*
 import java.util.UUID
@@ -19,11 +21,14 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun ChapterList(model: FolioViewModel, scroll: LazyListState) {
     var newId by rememberSaveable { mutableStateOf<String?>(null) }
-    LazyColumn(state = scroll) {
+    LazyColumn(state = scroll, contentPadding = PaddingValues(vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Button(onClick = { newId = UUID.randomUUID().toString() }) { Text("新建章节") } }
         if (model.state.groups.isEmpty()) item { Text("还没有生活章节。", Modifier.padding(vertical = 16.dp)) }
         items(model.state.groups, key = { it.id.value }) { chapter ->
-            TextButton(onClick = { model.openGroup(chapter.id) }, modifier = Modifier.fillMaxWidth()) { Text(chapter.name) }
+            PaperPanel(Modifier.clickable(role = Role.Button) { model.openGroup(chapter.id) }) {
+                Text(chapter.name, style = MaterialTheme.typography.titleMedium)
+            }
         }
     }
     newId?.let { ChapterEditor(model, RecordGroupId(it), null) { newId = null } }

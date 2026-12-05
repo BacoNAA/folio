@@ -37,7 +37,7 @@ class CustomStateNavigationTest {
         }
         try {
             compose.onNodeWithTag("nav-Records").performClick()
-            click("人物与物件")
+            compose.clickRecordTool("人物与物件")
             compose.onNodeWithTag("object-directory-query").performTextInput(bookName)
             node(hasText(bookName) and hasText("物件") and hasClickAction()).performClick()
             click("当前状态 · ${reading.label}")
@@ -57,7 +57,7 @@ class CustomStateNavigationTest {
             node(hasText("当前状态 · ${reading.label}") and hasClickAction()).assertExists()
             click("返回")
             click("返回")
-            click("按状态查看")
+            compose.clickRecordTool("按状态查看")
             click("选择状态")
             click(pending.label)
             click("记录 · $title")

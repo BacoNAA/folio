@@ -2,7 +2,6 @@ package com.baconaa.folio.ui
 
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -37,7 +36,7 @@ internal fun EditorClues(model: FolioViewModel) {
     var placeDialog by rememberSaveable { mutableStateOf(false) }
     var objectKind by rememberSaveable { mutableStateOf<ObjectKind?>(null) }
     val enabled = !model.state.busy && !editor.needsReload && !model.state.recording && model.state.pendingAttachment == null
-    Column {
+    PaperPanel(padding = PaddingValues(12.dp)) {
         TextButton(onClick = { expanded = !expanded }, modifier = Modifier.testTag("editor-clues")) {
             Text(if (expanded) "收起时间、地点与线索" else "时间、地点与线索 · 选填")
         }
@@ -53,7 +52,7 @@ internal fun EditorClues(model: FolioViewModel) {
             editor.draftId?.let { id ->
                 FeelingEntry(model, FeelingTarget.Draft(id), "本次感受", enabled = enabled)
             }
-            if (!editor.hasContent) Text("先留下一点内容，再添加标签。", fontSize = 12.sp)
+            if (!editor.hasContent) ReadingNote("先留下一点内容，再添加标签。")
             TextButton(onClick = { model.loadPlaces(); placeDialog = true }, enabled = enabled && editor.hasContent,
                 modifier = Modifier.testTag("edit-place")) { Text("地点：${editor.place?.info?.name ?: "暂不填写"}") }
             ObjectKind.entries.forEach { kind ->
@@ -136,7 +135,7 @@ internal fun TagDialog(model: FolioViewModel, editing: Boolean, close: () -> Uni
                     }, enabled = enabled && name.isNotBlank()) { Text("新建并选中") }
                     TextButton(onClick = { stampId = "new" }, enabled = enabled) { Text("制作图章") }
                 }
-                Text("新标签随本次记录完成后供其他记录选用；同名标签不会自动合并。", fontSize = 12.sp)
+                ReadingNote("新标签随本次记录完成后供其他记录选用；同名标签不会自动合并。")
             } else if (choices.isEmpty() && state.tagsError == null && !state.tagsLoading) Text("还没有已完成的标签。")
         }
     }, confirmButton = { TextButton(onClick = close) { Text("关闭标签") } })
@@ -168,7 +167,7 @@ private val MediaFilter.label get() = when (this) {
 }
 
 @Composable
-internal fun SearchFilters(model: FolioViewModel) {
+internal fun SearchFilters(model: FolioViewModel, filtersOpen: Boolean, onToggle: () -> Unit) {
     var showTime by rememberSaveable { mutableStateOf(false) }
     var showMedia by rememberSaveable { mutableStateOf(false) }
     var showPlace by rememberSaveable { mutableStateOf(false) }
@@ -176,27 +175,14 @@ internal fun SearchFilters(model: FolioViewModel) {
     val selectedPlace = state.placeScope?.takeUnless { it.isBook }?.place
     var showTags by rememberSaveable { mutableStateOf(false) }
     var objectKind by rememberSaveable { mutableStateOf<ObjectKind?>(null) }
-    Column {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             FilterChip(state.starredOnly, { model.filterStarred(!state.starredOnly) }, label = { Text("只看星标") })
-            TextButton(onClick = { showTags = true; model.loadTags() }) { Text("筛选标签${if (state.filterTags.isEmpty()) "" else " · ${state.filterTags.size}"}") }
-            if (state.feelingFilter != null || state.starredOnly || state.filterTags.isNotEmpty() || state.filterPlace != null || state.filterPeople.isNotEmpty() || state.filterThings.isNotEmpty() || state.mediaTypes.isNotEmpty() || state.eventDateFilter != null)
-                TextButton(onClick = model::clearFilters) { Text("清除筛选") }
-            ObjectKind.entries.forEach { kind ->
-                TextButton(onClick = { model.loadObjects(); objectKind = kind }) { Text("筛选${kind.label}") }
-            }
-            TextButton(onClick = { showTime = true }) { Text("事件时间") }
-            TextButton(onClick = { showMedia = true }) { Text("内容类型") }
-            FeelingEntry(model, FeelingTarget.Filter, "筛选感受")
-            if (state.placeBook == null && state.linkingPlace == null) TextButton(onClick = {
-                model.loadPlaces()
-                showPlace = true
-            }) { Text("筛选地点") }
+            ToolDisclosure("筛选条件", filtersOpen, onToggle)
         }
-        if (state.feelingFilter != null || selectedPlace != null || state.filterTags.isNotEmpty() || state.filterPeople.isNotEmpty() || state.filterThings.isNotEmpty() || state.mediaTypes.isNotEmpty() || state.eventDateFilter != null) Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        if (state.feelingFilter != null || selectedPlace != null || state.filterTags.isNotEmpty() || state.filterPeople.isNotEmpty() || state.filterThings.isNotEmpty() || state.mediaTypes.isNotEmpty() || state.eventDateFilter != null) FlowRow(
+            Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             state.feelingFilter?.let { filter ->
                 InputChip(selected = true, onClick = { model.filterFeeling(null) },
@@ -234,6 +220,23 @@ internal fun SearchFilters(model: FolioViewModel) {
                 }
             }
         }
+        if (state.feelingFilter != null || state.starredOnly || state.filterTags.isNotEmpty() || state.filterPlace != null || state.filterPeople.isNotEmpty() || state.filterThings.isNotEmpty() || state.mediaTypes.isNotEmpty() || state.eventDateFilter != null)
+            TextButton(onClick = model::clearFilters) { Text("清除筛选") }
+        if (filtersOpen) PaperPanel(padding = PaddingValues(8.dp)) {
+            ToolGrid {
+                TextButton(onClick = { showTags = true; model.loadTags() }) { Text("筛选标签${if (state.filterTags.isEmpty()) "" else " · ${state.filterTags.size}"}") }
+                TextButton(onClick = { showTime = true }) { Text("事件时间") }
+                ObjectKind.entries.forEach { kind ->
+                    TextButton(onClick = { model.loadObjects(); objectKind = kind }) { Text("筛选${kind.label}") }
+                }
+                TextButton(onClick = { showMedia = true }) { Text("内容类型") }
+                FeelingEntry(model, FeelingTarget.Filter, "筛选感受")
+                if (state.placeBook == null && state.linkingPlace == null) TextButton(onClick = {
+                    model.loadPlaces()
+                    showPlace = true
+                }) { Text("筛选地点") }
+            }
+        }
     }
     if (showPlace) SearchPlacePicker(model) { showPlace = false }
     if (showTime) EventDateFilterDialog(model, state.eventDateFilter, onApply = { model.filterEventDate(it); showTime = false },
@@ -255,7 +258,7 @@ internal fun SearchFilters(model: FolioViewModel) {
 @Composable
 private fun <T> SearchFilterGroup(category: String, options: Collection<T>, chip: @Composable (T) -> Unit) {
     if (options.isEmpty()) return
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
         Text("$category：", style = MaterialTheme.typography.labelMedium)
         options.forEachIndexed { index, option ->
             if (index > 0) Text("或", style = MaterialTheme.typography.labelMedium)
@@ -267,19 +270,18 @@ private fun <T> SearchFilterGroup(category: String, options: Collection<T>, chip
 @Composable
 internal fun TrashScreen(model: FolioViewModel) {
     val state = model.state
-    Column(Modifier.padding(horizontal = 20.dp)) {
-        Text("记录保留至手动清理，恢复不会自动提交未完成修改。", fontSize = 12.sp)
+    Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        ReadingNote("记录保留至手动清理，恢复不会自动提交未完成修改。")
         if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (state.trash.isEmpty() && !state.loading && state.error == null) Text("回收站为空", Modifier.padding(vertical = 24.dp))
-        LazyColumn(Modifier.testTag("trash-list")) {
+        LazyColumn(Modifier.testTag("trash-list"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (state.error == null) items(state.trash, key = { it.id.value }) { record ->
-                Column(Modifier.fillMaxWidth().clickable { model.openTrashRecord(record.id) }.padding(vertical = 16.dp)) {
+                PaperPanel(Modifier.clickable { model.openTrashRecord(record.id) }) {
                     record.title?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
                     Text(record.excerpt.ifBlank { "媒体记录" })
                     record.firstPhotoId?.let { Photo(it) }
-                    if (record.hasDraft) Text("有未完成修改", fontSize = 12.sp)
-                    Text("删除于 ${formatDate(record.deletedAt)}", fontSize = 12.sp)
-                    HorizontalDivider()
+                    if (record.hasDraft) ReadingNote("有未完成修改")
+                    ReadingNote("删除于 ${formatDate(record.deletedAt)}")
                 }
             }
         }
@@ -288,35 +290,41 @@ internal fun TrashScreen(model: FolioViewModel) {
 
 @Composable
 internal fun RecordContents(content: RecordContent, model: FolioViewModel) {
-    content.title?.let { Text(it, style = MaterialTheme.typography.titleLarge) }
-    Text("事件时间：${content.times.eventTime.label()}", fontSize = 12.sp)
-    content.place?.let { Text("地点", fontSize = 12.sp); PlaceDescription(it) }
-    content.feelings.forEach { Text("${it.name} · ${it.choice.display}") }
-    content.objects.forEach { value ->
-        Text(value.kind.label, fontSize = 12.sp)
-        ObjectDescription(value)
-        if (model.state.page == Page.Detail) TextButton(onClick = { model.openObject(value) }) { Text("查看${value.info.name}的小册") }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        content.title?.let { Text(it, style = MaterialTheme.typography.titleLarge) }
+        ReadingNote("事件时间：${content.times.eventTime.label()}")
     }
     ReadingBody { enlarged ->
         val bodySize = if (enlarged) 24.sp else 18.sp
         val lineHeight = if (enlarged) 40.sp else 32.sp
         content.items.forEach { item ->
-            item.fieldName?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
-            when (item) {
-                is ContentItem.EmptyMediaField -> Unit
-                is ContentItem.Text -> Text(item.text, fontSize = bodySize, lineHeight = lineHeight)
-                is ContentItem.Pdf -> PdfAttachment(item, model)
-                is ContentItem.Link -> SavedLink(item, bodySize, lineHeight)
-                is ContentItem.Video -> VideoAttachment(item, model)
-                is ContentItem.Photo -> {
-                    Photo(item.photoId, strokes = item.strokes)
-                    if (item.caption.isNotEmpty()) Text(item.caption)
-                    if (model.state.page == Page.Detail) TextButton(onClick = { model.startPhotoComparison(item) },
-                        modifier = Modifier.testTag("compare-start-${item.id.value}")) { Text("用这张照片对照") }
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                item.fieldName?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
+                when (item) {
+                    is ContentItem.EmptyMediaField -> Unit
+                    is ContentItem.Text -> Text(item.text, fontSize = bodySize, lineHeight = lineHeight)
+                    is ContentItem.Pdf -> PdfAttachment(item, model)
+                    is ContentItem.Link -> SavedLink(item, bodySize, lineHeight)
+                    is ContentItem.Video -> VideoAttachment(item, model)
+                    is ContentItem.Photo -> {
+                        Photo(item.photoId, strokes = item.strokes)
+                        if (item.caption.isNotEmpty()) Text(item.caption)
+                        if (model.state.page == Page.Detail) TextButton(onClick = { model.startPhotoComparison(item) },
+                            modifier = Modifier.testTag("compare-start-${item.id.value}")) { Text("用这张照片对照") }
+                    }
+                    is ContentItem.Audio -> { AudioControl(item.audioId, item.durationMillis, model); if (item.caption.isNotEmpty()) Text(item.caption) }
+                    is ContentItem.Checklist -> item.entries.forEach { Text("${if (it.checked) "☑" else "☐"} ${it.text}") }
                 }
-                is ContentItem.Audio -> { AudioControl(item.audioId, item.durationMillis, model); if (item.caption.isNotEmpty()) Text(item.caption) }
-                is ContentItem.Checklist -> item.entries.forEach { Text("${if (it.checked) "☑" else "☐"} ${it.text}") }
             }
+        }
+    }
+    if (content.place != null || content.feelings.isNotEmpty() || content.objects.isNotEmpty()) PaperPanel {
+        content.place?.let { ReadingNote("地点"); PlaceDescription(it) }
+        content.feelings.forEach { Text("${it.name} · ${it.choice.display}") }
+        content.objects.forEach { value ->
+            ReadingNote(value.kind.label)
+            ObjectDescription(value)
+            if (model.state.page == Page.Detail) TextButton(onClick = { model.openObject(value) }) { Text("查看${value.info.name}的小册") }
         }
     }
     if (content.tags.any { it.stampRevision != null }) {
@@ -325,8 +333,10 @@ internal fun RecordContents(content: RecordContent, model: FolioViewModel) {
         }
     } else if (content.tags.isNotEmpty()) Text(content.tags.joinToString(" · ") { it.name })
     HorizontalDivider()
-    Text("记录于 ${formatDate(content.times.firstRecordedAt)}", fontSize = 12.sp)
-    if (content.times.modifiedAt != content.times.firstRecordedAt) Text("修改于 ${formatDate(content.times.modifiedAt)}", fontSize = 12.sp)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        ReadingNote("记录于 ${formatDate(content.times.firstRecordedAt)}")
+        if (content.times.modifiedAt != content.times.firstRecordedAt) ReadingNote("修改于 ${formatDate(content.times.modifiedAt)}")
+    }
 }
 
 @Composable

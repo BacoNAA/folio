@@ -81,7 +81,7 @@ class PhotoMarkupNavigationTest {
             click("确认删除")
             awaitNode(hasTestTag("search"))
             click("返回")
-            click("回收站")
+            compose.clickRecordTool("回收站")
             val trash = hasTestTag("trash-list")
             awaitNode(trash).performScrollToNode(hasText(main))
             compose.onNode(hasText(main) and hasAnyAncestor(trash), useUnmergedTree = true).performTouchInput { click() }

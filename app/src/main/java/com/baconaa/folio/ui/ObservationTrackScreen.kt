@@ -26,9 +26,9 @@ internal fun ObservationTrackScreen(model: FolioViewModel) {
                 if (nodes.isEmpty()) Text("还没有观察")
             }
             items(nodes, key = { it.record.value + "/" + it.itemId.value }) { node ->
-                Column {
-                    Text(node.eventTime.label(), style = MaterialTheme.typography.labelLarge)
-                    node.title?.let { Text(it) }
+                PaperPanel {
+                    ReadingNote(node.eventTime.label())
+                    node.title?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
                     val item = node.item
                     if (item is ContentItem.Photo) Photo(item.photoId, strokes = item.strokes)
                     if (item is ContentItem.Audio) AudioControl(item.audioId, item.durationMillis, model)
@@ -41,7 +41,6 @@ internal fun ObservationTrackScreen(model: FolioViewModel) {
                         }) { Text("修改说明") }
                         TextButton(onClick = { model.removeTrackNode(node) }, enabled = !state.busy) { Text("移出观察") }
                     }
-                    HorizontalDivider()
                 }
             }
         }

@@ -27,7 +27,7 @@ internal fun PhotoComparisonScreen(model: FolioViewModel) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             listOf(true, false).forEach { left ->
                 val ref = if (left) pair.left else pair.right
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                PaperPanel(Modifier.weight(1f), padding = PaddingValues(10.dp)) {
                     Text(if (left) "左侧照片" else "右侧照片", style = MaterialTheme.typography.titleSmall)
                     if (ref != null) key(ref) {
                         ReadLocalData(ref, { model.readSourceRecord(ref.record) }) { record ->
@@ -36,7 +36,7 @@ internal fun PhotoComparisonScreen(model: FolioViewModel) {
                             else {
                                 Photo(item.photoId, strokes = item.strokes)
                                 Text(record.title ?: record.text.take(40).ifBlank { "照片记录" })
-                                Text(record.times.eventTime.label())
+                                ReadingNote(record.times.eventTime.label())
                                 if (item.caption.isNotBlank()) Text(item.caption)
                                 TextButton(onClick = { model.openRecord(ref.record) },
                                     modifier = Modifier.testTag(if (left) "compare-source-left" else "compare-source-right")) { Text("查看原记录") }
