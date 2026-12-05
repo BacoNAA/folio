@@ -180,21 +180,6 @@ internal fun SearchFilters(model: FolioViewModel, filtersOpen: Boolean, onToggle
             FilterChip(state.starredOnly, { model.filterStarred(!state.starredOnly) }, label = { Text("只看星标") })
             ToolDisclosure("筛选条件", filtersOpen, onToggle)
         }
-        if (filtersOpen) PaperPanel(padding = PaddingValues(8.dp)) {
-            ToolGrid {
-                TextButton(onClick = { showTags = true; model.loadTags() }) { Text("筛选标签${if (state.filterTags.isEmpty()) "" else " · ${state.filterTags.size}"}") }
-                TextButton(onClick = { showTime = true }) { Text("事件时间") }
-                ObjectKind.entries.forEach { kind ->
-                    TextButton(onClick = { model.loadObjects(); objectKind = kind }) { Text("筛选${kind.label}") }
-                }
-                TextButton(onClick = { showMedia = true }) { Text("内容类型") }
-                FeelingEntry(model, FeelingTarget.Filter, "筛选感受")
-                if (state.placeBook == null && state.linkingPlace == null) TextButton(onClick = {
-                    model.loadPlaces()
-                    showPlace = true
-                }) { Text("筛选地点") }
-            }
-        }
         if (state.feelingFilter != null || selectedPlace != null || state.filterTags.isNotEmpty() || state.filterPeople.isNotEmpty() || state.filterThings.isNotEmpty() || state.mediaTypes.isNotEmpty() || state.eventDateFilter != null) FlowRow(
             Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
@@ -237,6 +222,21 @@ internal fun SearchFilters(model: FolioViewModel, filtersOpen: Boolean, onToggle
         }
         if (state.feelingFilter != null || state.starredOnly || state.filterTags.isNotEmpty() || state.filterPlace != null || state.filterPeople.isNotEmpty() || state.filterThings.isNotEmpty() || state.mediaTypes.isNotEmpty() || state.eventDateFilter != null)
             TextButton(onClick = model::clearFilters) { Text("清除筛选") }
+        if (filtersOpen) PaperPanel(padding = PaddingValues(8.dp)) {
+            ToolGrid {
+                TextButton(onClick = { showTags = true; model.loadTags() }) { Text("筛选标签${if (state.filterTags.isEmpty()) "" else " · ${state.filterTags.size}"}") }
+                TextButton(onClick = { showTime = true }) { Text("事件时间") }
+                ObjectKind.entries.forEach { kind ->
+                    TextButton(onClick = { model.loadObjects(); objectKind = kind }) { Text("筛选${kind.label}") }
+                }
+                TextButton(onClick = { showMedia = true }) { Text("内容类型") }
+                FeelingEntry(model, FeelingTarget.Filter, "筛选感受")
+                if (state.placeBook == null && state.linkingPlace == null) TextButton(onClick = {
+                    model.loadPlaces()
+                    showPlace = true
+                }) { Text("筛选地点") }
+            }
+        }
     }
     if (showPlace) SearchPlacePicker(model) { showPlace = false }
     if (showTime) EventDateFilterDialog(model, state.eventDateFilter, onApply = { model.filterEventDate(it); showTime = false },
