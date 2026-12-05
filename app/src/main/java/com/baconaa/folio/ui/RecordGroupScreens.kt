@@ -1,5 +1,6 @@
 package com.baconaa.folio.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -36,12 +37,14 @@ internal fun RecordGroupScreens(model: FolioViewModel, groupsScroll: LazyListSta
         }
         when (state.page) {
             Page.Chapters -> ChapterList(model, groupsScroll)
-            Page.Groups -> LazyColumn(state = groupsScroll, modifier = Modifier.testTag("group-list")) {
+            Page.Groups -> LazyColumn(state = groupsScroll, modifier = Modifier.testTag("group-list"),
+                contentPadding = PaddingValues(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item { Button(onClick = model::pickGroupMembers, enabled = !state.busy) { Text("多选记录") } }
                 if (state.groups.isEmpty()) item { Text("还没有记录组。", Modifier.padding(vertical = 16.dp)) }
                 items(state.groups, key = { it.id.value }) { group ->
-                    TextButton(onClick = { model.openGroup(group.id) }, enabled = !state.busy,
-                        modifier = Modifier.fillMaxWidth().testTag("open-group-${group.id.value}")) { Text(group.name) }
+                    PaperPanel(Modifier.testTag("open-group-${group.id.value}").clickable(enabled = !state.busy, role = Role.Button) { model.openGroup(group.id) }) {
+                        Text(group.name, style = MaterialTheme.typography.titleMedium)
+                    }
                 }
             }
             Page.GroupDetail -> state.groupContent?.let { GroupMembers(model, it, membersScroll) } ?: DeletedGroup(model)
@@ -65,7 +68,7 @@ private fun GroupMembers(model: FolioViewModel, content: RecordGroupContent, scr
     var editChapter by rememberSaveable(content.group.id.value) { mutableStateOf(false) }
     val enabled = !model.state.busy
     LazyColumn(state = scroll, modifier = Modifier.fillMaxSize().testTag("group-members"),
-        contentPadding = PaddingValues(vertical = 8.dp)) {
+        contentPadding = PaddingValues(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         content.chapter?.let { chapter ->
             item {
                 ChapterSummary(chapter, content.cover)
@@ -145,7 +148,7 @@ private fun GroupDestination(model: FolioViewModel) {
         item { OutlinedTextField(selection.name, model::nameNewGroup, label = { Text("新组名") }, enabled = !state.busy,
             singleLine = true, modifier = Modifier.fillMaxWidth().testTag("group-name")) }
         item { Button(onClick = { model.saveGroupSelection(null) }, enabled = !state.busy && selection.name.isNotBlank()) { Text("新建并收录") } }
-        if (state.groups.isNotEmpty()) item { Text("加入已有组", style = MaterialTheme.typography.titleMedium) }
+        if (state.groups.isNotEmpty()) item { SectionHeading("加入已有组") }
         items(state.groups, key = { it.id.value }) { group ->
             OutlinedButton(onClick = { model.saveGroupSelection(group.id) }, enabled = !state.busy,
                 modifier = Modifier.fillMaxWidth().testTag("join-group-${group.id.value}")) { Text(group.name) }

@@ -20,8 +20,8 @@ internal fun DateReviewScreen(model: FolioViewModel) {
     val query = state.reviewQuery
     val context = LocalContext.current
     var showExcluded by rememberSaveable(query.season) { mutableStateOf(false) }
-    LazyColumn(Modifier.fillMaxSize().testTag("date-review"), contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize().testTag("date-review"), contentPadding = PaddingValues(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             OutlinedButton(onClick = {
                 DatePickerDialog(context, { _, year, month, day ->
@@ -47,8 +47,8 @@ internal fun DateReviewScreen(model: FolioViewModel) {
             val visible = matches.filter { it.excluded == (showExcluded && hasExcluded) }
             if (query.season != null && visible.isEmpty()) item { Text("这个季节暂无可回看的记录。") }
             items(visible, key = { it.record.id.value }) { match ->
-                Text(match.reason, style = MaterialTheme.typography.labelLarge)
-                Text(requireNotNull(match.record.eventTime).label)
+                SectionHeading(match.reason)
+                ReadingNote(requireNotNull(match.record.eventTime).label, Modifier.padding(vertical = 6.dp))
                 RecordPreview(match.record, model) {
                     if (query.season != null) TextButton(enabled = !state.busy,
                         onClick = { model.setSeasonExcluded(match.record.id, !match.excluded) }) {

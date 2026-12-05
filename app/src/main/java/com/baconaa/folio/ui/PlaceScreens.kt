@@ -15,20 +15,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.baconaa.folio.records.*
 
 @Composable
 internal fun PlaceDescription(place: Place) {
     Text(place.info.name, style = MaterialTheme.typography.titleMedium)
-    listOf(place.info.city, place.info.address, place.info.note).filter { it.isNotEmpty() }.forEach { Text(it, fontSize = 12.sp) }
-    place.info.coordinates?.let { Text(it.label(), fontSize = 12.sp) }
+    listOf(place.info.city, place.info.address, place.info.note).filter { it.isNotEmpty() }.forEach { ReadingNote(it) }
+    place.info.coordinates?.let { ReadingNote(it.label()) }
 }
 
 @Composable
 internal fun PlacesScreen(model: FolioViewModel, scroll: androidx.compose.foundation.lazy.LazyListState) {
     val state = model.state
-    Column(Modifier.padding(horizontal = 20.dp)) {
+    Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PlaceSearch(model)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(!state.showPlaceStars, { model.showPlaceStars(false) }, label = { Text("地点列表") })
@@ -38,19 +37,18 @@ internal fun PlacesScreen(model: FolioViewModel, scroll: androidx.compose.founda
             PlaceStarChart(model)
             return@Column
         }
-        Text("记录条数不代表到访次数；没有坐标也能查看。", fontSize = 12.sp)
+        ReadingNote("记录条数不代表到访次数；没有坐标也能查看。")
         if (!state.placesLoading && state.placesError == null && state.places.isEmpty()) Text("没有匹配的地点。可在记录编辑中添加地点。")
-        LazyColumn(Modifier.testTag("places-list"), state = scroll) {
+        LazyColumn(Modifier.testTag("places-list"), state = scroll, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (state.placesError == null) items(state.places, key = { it.place.id.value }) { summary ->
-                Column(Modifier.fillMaxWidth().testTag("place-open-${summary.place.id.value}").clickable { model.openPlace(summary.place) }.padding(vertical = 16.dp)) {
+                PaperPanel(Modifier.testTag("place-open-${summary.place.id.value}").clickable { model.openPlace(summary.place) }) {
                     PlaceDescription(summary.place)
-                    Text("${summary.recordCount} 条记录", fontSize = 12.sp)
+                    ReadingNote("${summary.recordCount} 条记录")
                     Text(when (val recent = summary.recentExperience) {
                         RecentExperience.Empty -> "暂无经历"
                         is RecentExperience.Known -> "最近经历：${recent.eventTime.label()}"
                         is RecentExperience.Uncertain -> if (recent.undatedCount > 0) "最近经历待确定 · 含 ${recent.undatedCount} 条时间未定" else "最近经历待确定 · 时间无法确定先后"
-                    }, fontSize = 12.sp)
-                    HorizontalDivider()
+                    }, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
@@ -106,7 +104,7 @@ internal fun PlacePicker(model: FolioViewModel, close: () -> Unit) {
                 TextButton(onClick = { form = "new" }, enabled = enabled) { Text("新建地点") }
                 TextButton(onClick = { model.selectPlace(null) }, enabled = enabled && selected != null) { Text("取消地点") }
             }
-            Text("地点选择随记录完成生效；共享资料从地点小册独立修改。", fontSize = 12.sp)
+            ReadingNote("地点选择随记录完成生效；共享资料从地点小册独立修改。")
         }
     }, confirmButton = { TextButton(onClick = close) { Text("关闭地点") } })
     if (form != null) {
@@ -138,8 +136,8 @@ internal fun PlaceBookHeader(model: FolioViewModel) {
     var editing by rememberSaveable(place.id.value) { mutableStateOf(false) }
     var actions by remember { mutableStateOf(false) }
     var tasks by rememberSaveable(place.id.value) { mutableStateOf(false) }
-    Column {
-        Row {
+    PaperPanel {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text(place.info.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
             Box {
                 TextButton(onClick = { actions = true }, enabled = !state.busy) { Text("地点操作") }
@@ -158,8 +156,8 @@ internal fun PlaceBookHeader(model: FolioViewModel) {
             Text("地点整体印象 · $it", maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         val details = listOf(place.info.city, place.info.address, place.info.note).filter { it.isNotEmpty() }.joinToString(" · ")
-        if (details.isNotEmpty()) Text(details, fontSize = 12.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-        place.info.coordinates?.let { Text(it.label(), fontSize = 12.sp) }
+        if (details.isNotEmpty()) Text(details, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        place.info.coordinates?.let { ReadingNote(it.label()) }
         TextButton(onClick = { model.filterByPlace(null) }) { Text("移除地点条件 · 搜索全部记录") }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             FilterChip(!state.placeRecent, { model.selectPlaceRecent(false) }, label = { Text("事件时间") })

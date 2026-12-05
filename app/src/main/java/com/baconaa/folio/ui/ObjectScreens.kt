@@ -11,7 +11,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.baconaa.folio.records.*
 
 internal val ObjectKind.label: String get() = if (this == ObjectKind.PERSON) "人物" else "物件"
@@ -19,8 +18,8 @@ internal val ObjectKind.label: String get() = if (this == ObjectKind.PERSON) "�
 @Composable
 internal fun ObjectDescription(value: RecordObject) {
     Text(value.info.name, style = MaterialTheme.typography.titleMedium)
-    if (value.info.note.isNotEmpty()) Text(value.info.note, fontSize = 12.sp)
-    if (value.info.aliases.isNotEmpty()) Text("别名：${value.info.aliases.joinToString("、")}", fontSize = 12.sp)
+    if (value.info.note.isNotEmpty()) ReadingNote(value.info.note)
+    if (value.info.aliases.isNotEmpty()) ReadingNote("别名：${value.info.aliases.joinToString("、")}")
 }
 
 @Composable
@@ -53,7 +52,7 @@ internal fun ObjectPicker(model: FolioViewModel, kind: ObjectKind, editing: Bool
                         }, enabled = enabled, modifier = Modifier.testTag("object-choice-${value.id.value}"))
                         Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                             ObjectDescription(value)
-                            if (value.isDraft) Text("本草稿新对象", fontSize = 12.sp)
+                            if (value.isDraft) ReadingNote("本草稿新对象")
                             TextButton(onClick = { formId = value.id.value }, enabled = enabled,
                                 modifier = Modifier.testTag("object-edit-${value.id.value}")) { Text("编辑资料") }
                         }
@@ -61,7 +60,7 @@ internal fun ObjectPicker(model: FolioViewModel, kind: ObjectKind, editing: Bool
                 }
             }
             if (editing) TextButton(onClick = { formId = "new" }, enabled = enabled) { Text("新建${kind.label}") }
-            Text(if (editing) "选择随记录完成生效；共享资料独立保存。" else "同类满足任一个；人物与物件条件同时满足。", fontSize = 12.sp)
+            ReadingNote(if (editing) "选择随记录完成生效；共享资料独立保存。" else "同类满足任一个；人物与物件条件同时满足。")
         }
     }, confirmButton = { TextButton(onClick = close) { Text("关闭${kind.label}") } })
     if (formId != null) {
